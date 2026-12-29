@@ -28,7 +28,7 @@ import { setStudents } from './redux/studentSlice';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-// Protected Route
+
 function ProtectedRoute({ children }) {
 
   const { isAuthenticated } = useSelector(
