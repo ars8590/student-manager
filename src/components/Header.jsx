@@ -76,14 +76,7 @@ function Header() {
                                     Login
                                 </Nav.Link>
 
-                                <Button
-                                    as={Link}
-                                    to="/register"
-                                    variant="primary"
-                                    className="ms-lg-2"
-                                >
-                                    Register
-                                </Button>
+                        
 
                             </>
 
