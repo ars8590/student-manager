@@ -2,17 +2,23 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom';
+
 import axios from 'axios';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import Home from "./pages/Home";
 import StudentDetails from "./pages/StudentDetails";
-
 import Dashboard from "./pages/Dashboard";
 import AddStudent from "./pages/AddStudent";
 import EditStudent from "./pages/EditStudent";
-
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -22,6 +28,16 @@ import { setStudents } from './redux/studentSlice';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+// Protected Route
+function ProtectedRoute({ children }) {
+
+  const { isAuthenticated } = useSelector(
+    (state) => state.authState
+  );
+
+  return isAuthenticated ? children : <Navigate to="/login" />;
+}
+
 function App() {
 
   const dispatch = useDispatch();
@@ -30,13 +46,17 @@ function App() {
 
     try {
 
-      const savedStudents = localStorage.getItem("students");
+      const savedStudents = JSON.parse(
+        localStorage.getItem("students")
+      );
 
-      if (savedStudents) {
+      if (savedStudents && savedStudents.length > 0) {
         return;
       }
 
-      const response = await axios.get('https://dummyjson.com/users');
+      const response = await axios.get(
+        'https://dummyjson.com/users'
+      );
 
       dispatch(setStudents(response.data.users));
 
@@ -60,13 +80,63 @@ function App() {
 
       <Routes>
 
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/students" element={<Home />} />
+        {/* Public Routes */}
 
-        <Route path="/student/add" element={<AddStudent />} />
-        <Route path="/student/edit/:id" element={<EditStudent />} />
+        <Route path="/" element={<Home />} />
 
-        <Route path="/student/:id" element={<StudentDetails />} />
+        <Route
+          path="/student/:id"
+          element={<StudentDetails />}
+        />
+
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+
+        {/* Protected Routes */}
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/students"
+          element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student/add"
+          element={
+            <ProtectedRoute>
+              <AddStudent />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student/edit/:id"
+          element={
+            <ProtectedRoute>
+              <EditStudent />
+            </ProtectedRoute>
+          }
+        />
 
       </Routes>
 

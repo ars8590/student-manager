@@ -1,9 +1,12 @@
-import { configureStore} from "@reduxjs/toolkit";
-import studentReducer from "./studentSlice"
+import { configureStore } from "@reduxjs/toolkit";
+import studentReducer from "./studentSlice";
+import authReducer from "./authSlice";
 
 const store = configureStore({
     reducer: {
-        studentState: studentReducer
-    }
-})
-export default store
+        studentState: studentReducer,
+        authState: authReducer,
+    },
+});
+
+export default store;

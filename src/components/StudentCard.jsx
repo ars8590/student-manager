@@ -7,7 +7,7 @@ import {
 } from "react-bootstrap";
 
 import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 import { deleteStudent } from "../redux/studentSlice";
@@ -18,6 +18,10 @@ function StudentCard({ student }) {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
+
+    const { isAuthenticated } = useSelector(
+        (state) => state.authState
+    );
 
     const [showModal, setShowModal] = useState(false);
 
@@ -56,6 +60,8 @@ function StudentCard({ student }) {
 
                     <div className="mt-auto d-flex gap-2 flex-wrap">
 
+                        {/* Visible to everyone */}
+
                         <Button
                             variant="primary"
                             onClick={() => navigate(`/student/${student.id}`)}
@@ -63,25 +69,33 @@ function StudentCard({ student }) {
                             View Details
                         </Button>
 
-                        <Button
-                            variant="warning"
-                            onClick={() => navigate(`/student/edit/${student.id}`)}
-                        >
-                            Edit
-                        </Button>
+                        {/* Visible only when logged in */}
 
-                        <Button
-                            variant="danger"
-                            onClick={() => setShowModal(true)}
-                        >
-                            Delete
-                        </Button>
+                        {isAuthenticated && (
+                            <>
+                                <Button
+                                    variant="warning"
+                                    onClick={() => navigate(`/student/edit/${student.id}`)}
+                                >
+                                    Edit
+                                </Button>
+
+                                <Button
+                                    variant="danger"
+                                    onClick={() => setShowModal(true)}
+                                >
+                                    Delete
+                                </Button>
+                            </>
+                        )}
 
                     </div>
 
                 </Card.Body>
 
             </Card>
+
+            {/* Delete Confirmation Modal */}
 
             <Modal
                 show={showModal}
